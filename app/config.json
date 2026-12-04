@@ -1,0 +1,5 @@
+{
+  "confidence_threshold": 0.8,
+  "selected_on": "validation",
+  "evidence": "reports/val/val_report.txt"
+}

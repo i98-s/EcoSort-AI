@@ -31,7 +31,7 @@ Developed by **Team Visionary AI** as part of the **Samsung Innovation Campus (S
 - **6-Class Automated Classification:** Identifies **Cardboard, Glass, Metal, Paper, Plastic, and Trash** using a fine-tuned `MobileNetV2` backbone.
 - **Leakage-Free Dataset Pipeline:** Uses **Perceptual Hashing (`pHash`)** across the combined public datasets *before* splitting to eliminate both exact and resized near-duplicates.
 - **Real-World Generalization Check:** Evaluated separately on a standalone set of **300 custom smartphone images** (50 per class) captured under real-world lighting and backgrounds.
-- **Low-Confidence `"Unsure"` Fallback:** Applies a softmax confidence threshold (default `0.65`, tuned on the validation set) to flag blurry or out-of-distribution items instead of giving misleading recycling advice.
+- **Low-Confidence `"Unsure"` Fallback:** Applies a softmax confidence threshold (default `0.80`, tuned on the validation set) to flag blurry or out-of-distribution items instead of giving misleading recycling advice.
 - **RAG-Powered Disposal Guidance:** Retrieves rules from approved local recycling guidelines and generates disposal steps with explicit **source citations**.
 - **Edge & CPU Ready:** Targets fast single-image CPU inference (**< 100 ms/image**) for deployment on Hugging Face Spaces.
 
@@ -48,9 +48,9 @@ Developed by **Team Visionary AI** as part of the **Samsung Innovation Campus (S
       ▼
 [MobileNetV2 Classifier (PyTorch)]
       │
-      ├──► Max Confidence < 0.65 ──► ⚠️ "Unsure" Response (request a clearer photo)
+      ├──► Max Confidence < 0.80 ──► ⚠️ "Unsure" Response (request a clearer photo)
       │
-      └──► Max Confidence ≥ 0.65 ──► Predicted Class + Confidence Score
+      └──► Max Confidence ≥ 0.80 ──► Predicted Class + Confidence Score
                                             │
                                             ▼
                                  [Local Recycling Rules]
@@ -105,7 +105,7 @@ Beyond overall accuracy, EcoSort AI tracks class-balanced performance and deploy
 
 ### 1. Low-Confidence "Unsure" Handling
 
-If the model's top predicted probability falls below the threshold (τ, default `0.65`, tuned on the validation set only), the system abstains from making a recycling claim and prompts the user:
+If the model's top predicted probability falls below the threshold (τ, default `0.80`, tuned on the validation set only), the system abstains from making a recycling claim and prompts the user:
 
 > ⚠️ Unsure: The item could not be identified with high confidence. Please retake the photo in better lighting against a plain background, or consult local waste signage.
 
