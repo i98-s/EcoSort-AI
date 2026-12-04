@@ -2,6 +2,8 @@ torch
 torchvision
 datasets
 huggingface_hub
+kagglehub
+numpy
 imagehash
 Pillow
 pandas
