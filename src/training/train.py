@@ -1,4 +1,5 @@
 import argparse
+import json
 import random
 from pathlib import Path
 
@@ -70,6 +71,7 @@ def main():
     p.add_argument("--data-root", default="data/processed")
     p.add_argument("--split", default="data/split.csv")
     p.add_argument("--out", default="weights")
+    p.add_argument("--reports", default="reports")
     p.add_argument("--epochs", type=int, default=25)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--lr", type=float, default=3e-4)
@@ -86,6 +88,7 @@ def main():
                           shuffle=True, num_workers=2, pin_memory=True)
     val_dl = DataLoader(WasteDataset(val_df, args.data_root, EVAL_TF), args.batch_size, num_workers=2)
 
+    # class weights instead of oversampling: handles the small trash class without repeating its images
     counts = train_df.label.value_counts().reindex(CLASSES).to_numpy()
     weights = torch.tensor(len(train_df) / (len(CLASSES) * counts), dtype=torch.float32, device=device)
     model = build_model().to(device)
@@ -96,6 +99,10 @@ def main():
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    reports = Path(args.reports)
+    reports.mkdir(parents=True, exist_ok=True)
+    config = dict(vars(args), seed=SEED, weight_decay=1e-2, imbalance="class_weights")
+    (reports / "config.json").write_text(json.dumps(config, indent=2))
     best, history = -1.0, []
     for epoch in range(1, args.epochs + 1):
         tr = run_epoch(model, train_dl, criterion, device, optimizer, scaler)
@@ -103,7 +110,7 @@ def main():
         scheduler.step()
         history.append(dict(epoch=epoch, train_loss=tr[0], train_acc=tr[1], train_f1=tr[2],
                             val_loss=va[0], val_acc=va[1], val_f1=va[2]))
-        pd.DataFrame(history).to_csv(out / "history.csv", index=False)
+        pd.DataFrame(history).to_csv(reports / "history.csv", index=False)
         print(f"{epoch:02d} train loss {tr[0]:.3f} f1 {tr[2]:.3f} | val loss {va[0]:.3f} acc {va[1]:.3f} f1 {va[2]:.3f}")
         if va[2] > best:
             best = va[2]
